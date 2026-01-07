@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SIG-Kecamatan Jepara</title>
+
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="header">
+      <div class="header-left">
+        <h1>SIG-Kecamatan Jepara</h1>
+        <p>Sistem Informasi Geografis Pemetaan Wilayah</p>
+      </div>
+      <div class="header-right">
+        Dikembangkan oleh <span class="developer-name">Berliana Fadila</span>
+      </div>
+    </div>
+
+    <div class="main-container">
+      <div class="sidebar">
+        <div class="search-container">
+          <div class="search-box">
+            <input type="text" placeholder="Cari lokasi..." />
+            <i class="fas fa-search"></i>
+          </div>
+        </div>
+
+        <div class="layer-section">
+          <div class="layer-group">
+            <h3>Batas Wilayah</h3>
+            <div class="checkbox-item">
+              <input type="checkbox" id="batas-kabupaten" />
+              <label for="batas-kabupaten">Batas Kabupaten Jepara</label>
+            </div>
+            <div class="checkbox-item">
+              <input type="checkbox" id="batas-panggang" />
+              <label for="batas-panggang">Batas Desa Panggang</label>
+            </div>
+          </div>
+
+          <div class="layer-group">
+            <h3>Fasilitas Umum</h3>
+            <div class="checkbox-item">
+              <input type="checkbox" id="kantor-desa" />
+              <label for="kantor-desa">Kantor Desa</label>
+            </div>
+            <div class="checkbox-item">
+              <input type="checkbox" id="sekolah" />
+              <label for="sekolah">Sekolah</label>
+            </div>
+            <div class="checkbox-item">
+              <input type="checkbox" id="posyandu" />
+              <label for="posyandu">Posyandu</label>
+            </div>
+            <div class="checkbox-item">
+              <input type="checkbox" id="masjid" />
+              <label for="masjid">Masjid</label>
+            </div>
+          </div>
+
+          <div class="layer-group">
+            <h3>Infrastruktur & Lahan</h3>
+            <div class="checkbox-item">
+              <input type="checkbox" id="jembatan" />
+              <label for="jembatan">Jembatan / Jalan</label>
+            </div>
+            <div class="checkbox-item">
+              <input type="checkbox" id="lahan" />
+              <label for="lahan">Sawah / Kebun</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-section">
+          <h3>Dashboard Statistik</h3>
+          <div class="stat-item">
+            <div class="stat-icon office"><i class="fas fa-building"></i></div>
+            <div class="stat-info">
+              <span>Kantor Desa</span
+              ><span class="stat-count" id="count-kantor">0</span>
+            </div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-icon school"><i class="fas fa-school"></i></div>
+            <div class="stat-info">
+              <span>Sekolah</span
+              ><span class="stat-count" id="count-sekolah">0</span>
+            </div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-icon mosque"><i class="fas fa-mosque"></i></div>
+            <div class="stat-info">
+              <span>Masjid</span
+              ><span class="stat-count" id="count-masjid">0</span>
+            </div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-icon posyandu">
+              <i class="fas fa-plus-circle"></i>
+            </div>
+            <div class="stat-info">
+              <span>Posyandu</span
+              ><span class="stat-count" id="count-posyandu">0</span>
+            </div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-icon infrastructure">
+              <i class="fas fa-road"></i>
+            </div>
+            <div class="stat-info">
+              <span>Infrastruktur</span
+              ><span class="stat-count" id="count-jembatan">0</span>
+            </div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-icon land"><i class="fas fa-tree"></i></div>
+            <div class="stat-info">
+              <span>Lahan</span
+              ><span class="stat-count" id="count-lahan">0</span>
+            </div>
+          </div>
+
+          <div class="total-bar">
+            <span>Total Lokasi</span>
+            <span id="total-count">0</span>
+          </div>
+        </div>
+
+        <div class="nav-buttons">
+          <button class="nav-button btn-add" id="addLocationBtn">
+            <i class="fas fa-plus"></i> Tambah Lokasi
+          </button>
+          <button class="nav-button btn-export" id="exportBtn">
+            <i class="fas fa-download"></i> Export Data
+          </button>
+        </div>
+      </div>
+
+      <div class="map-container">
+        <div id="map"></div>
+      </div>
+    </div>
+
+    <div id="addLocationModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Tambah Lokasi Baru</h3>
+          <span class="close" id="closeModal">&times;</span>
+        </div>
+        <form id="addLocationForm">
+          <div class="form-group">
+            <label for="locationName">Nama Lokasi:</label>
+            <input type="text" id="locationName" required />
+          </div>
+          <div class="form-group">
+            <label for="locationCategory">Kategori:</label>
+            <select id="locationCategory" required>
+              <option value="">Pilih Kategori</option>
+              <option value="kantorDesa">Kantor Desa</option>
+              <option value="sekolah">Sekolah</option>
+              <option value="posyandu">Posyandu</option>
+              <option value="masjid">Masjid</option>
+              <option value="jembatan">Infrastruktur (Jalan/Jembatan)</option>
+              <option value="lahan">Lahan (Sawah/Kebun)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="locationDescription">Deskripsi (Opsional):</label>
+            <input
+              type="text"
+              id="locationDescription"
+              placeholder="Deskripsi singkat lokasi"
+            />
+          </div>
+          <div class="modal-buttons">
+            <button type="button" class="modal-btn secondary" id="cancelAdd">
+              Batal
+            </button>
+            <button type="submit" class="modal-btn primary">
+              Tambah Lokasi
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
